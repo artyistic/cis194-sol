@@ -1,4 +1,6 @@
 {-# OPTIONS_GHC -Wall #-}
+module Golf where
+import Data.Map.Lazy (fromListWith, toList)
 
 -- | \$j$
 skips :: [a] -> [[a]]
@@ -27,3 +29,15 @@ localMaxima list = case list of
 -- list comprehesion, zip3 creates sliding window of 3 elements
 altMax :: [Integer] -> [Integer]
 altMax list = [b | (a, b, c) <- zip3 list (drop 1 list) (drop 2 list), a < b && c < b]
+
+
+frequency :: [Integer] -> [Integer]
+frequency xs = map snd (toList $ fromListWith (+) ([(c, 1) | c <- xs] ++ [(c, 0) | c <- [0..9]]))
+graph :: Integer -> [Integer] -> String
+graph maxFreq freq
+  | maxFreq <= 0 = ""
+  | otherwise = unlines [drawLine n freq | n <- [maxFreq, maxFreq - 1 .. 1]]
+      where drawLine n = map (\b -> if b >= n then '*' else ' ')
+
+histogram :: [Integer] -> String
+histogram l = graph (maximum $ frequency l) (frequency l) ++ "==========\n0123456789\n"
