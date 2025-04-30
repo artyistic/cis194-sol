@@ -6,7 +6,7 @@ module Excercises where
 
 fun1 :: [Integer] -> Integer
 fun1 [] = 1
-fun1 (x:xs)
+fun1 (x : xs)
   | even x = (x - 2) * fun1 xs
   | otherwise = fun1 xs
 
@@ -26,4 +26,24 @@ fun2 n
 -- filter even and sum it up
 -- and [and [fun2 n == fun2' n | n <- [1..100000]] checker, tried up to 100000
 fun2' :: Integer -> Integer
-fun2' num = sum $ filter even (takeWhile (>1) $ iterate (\n -> if even n then n `div` 2 else 3 * n + 1) num)
+fun2' num = sum $ filter even (takeWhile (> 1) $ iterate (\n -> if even n then n `div` 2 else 3 * n + 1) num)
+
+-- ex.2 tree
+data Tree a
+  = Leaf
+  | Node Integer (Tree a) a (Tree a)
+  deriving (Show, Eq)
+
+foldTree :: [a] -> Tree a
+foldTree = foldr insertNode Leaf
+
+insertNode :: a -> Tree a -> Tree a
+insertNode new Leaf = Node 0 Leaf new Leaf
+insertNode new (Node h l n r)
+  | height l > height r = Node h l n (insertNode new r)
+  | height r > height l = Node h (insertNode new l) n r
+  | otherwise = Node (height (insertNode new l) + 1) (insertNode new l) n r
+
+height :: Tree a -> Integer
+height Leaf = -1 -- -1 so Leaf get chosen first
+height (Node h _ _ _) = h
