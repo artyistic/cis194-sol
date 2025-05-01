@@ -1,7 +1,7 @@
 {-# OPTIONS_GHC -Wall #-}
 
 module Excercises where
-
+import Data.List
 -- ex.1 Turning functions into wholemeal programming
 
 fun1 :: [Integer] -> Integer
@@ -47,3 +47,22 @@ insertNode new (Node h l n r)
 height :: Tree a -> Integer
 height Leaf = -1 -- -1 so Leaf get chosen first
 height (Node h _ _ _) = h
+
+-- ex.3
+xor :: [Bool] -> Bool
+xor = foldr (\a b -> not (a && b) && (a || b)) False
+
+map' :: (a -> b) -> [a] -> [b]
+-- map' f = foldr (\x y -> f x : y) []
+map' f = foldr ((:) . f) []
+
+-- ex.4
+-- sieve of Sundaram
+-- really really naive approach
+-- n can be sqrt n really
+-- and the culling part is inefficient, but expressive!
+culled :: Integer -> [Integer]
+culled n = [i + j + 2 * i * j | i <- [1..n], j <- [1..n] , i <= j, i + j + 2 * i * j <= n]
+primes :: Integer -> [Integer]
+primes = map (\i -> 2 * i + 1) . (\n -> [1..n] \\ culled n)
+
