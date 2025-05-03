@@ -1,8 +1,10 @@
+{-# LANGUAGE TypeSynonymInstances #-}
 {-# OPTIONS_GHC -Wall #-}
 module Calc where
 
 import ExprT
 import Parser (parseExp)
+import qualified StackVM as S
 
 -- ex1
 eval :: ExprT -> Integer
@@ -67,3 +69,19 @@ testMM :: Maybe MinMax
 testMM = testExp :: Maybe MinMax
 testSat :: Maybe Mod7
 testSat = testExp :: Maybe Mod7
+
+-- ex5
+
+instance Expr S.Program where
+  lit i = [S.PushI i]
+  add a b = a ++ b ++ [S.Add]
+  mul a b = a ++ b ++ [S.Mul]
+
+compile :: String -> Maybe S.Program
+compile = parseExp lit add mul 
+
+-- tester using stackVM and compile
+testCpu :: String -> Either String S.StackVal
+testCpu str = case compile str of
+  Just p -> S.stackVM p
+  Nothing -> S.stackVM []
