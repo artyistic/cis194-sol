@@ -1,12 +1,14 @@
-{-# LANGUAGE TypeSynonymInstances, FlexibleInstances#-}
+{-# LANGUAGE FlexibleInstances #-}
+{-# LANGUAGE TypeSynonymInstances #-}
 {-# OPTIONS_GHC -Wall #-}
+
 module Calc where
 
+import Data.Map qualified as M
 import ExprT
-import qualified VarExprT as V
 import Parser (parseExp)
-import qualified StackVM as S
-import qualified Data.Map as M
+import StackVM qualified as S
+import VarExprT qualified as V
 
 -- ex1
 eval :: ExprT -> Integer
@@ -33,6 +35,7 @@ instance Expr ExprT where
 
 -- ex4
 newtype MinMax = MinMax Integer deriving (Eq, Show)
+
 newtype Mod7 = Mod7 Integer deriving (Eq, Show)
 
 extractMM :: MinMax -> Integer
@@ -47,7 +50,7 @@ instance Expr Integer where
   mul = (*)
 
 instance Expr Bool where
-  lit = (>0)
+  lit = (> 0)
   add = (||)
   mul = (&&)
 
@@ -61,14 +64,18 @@ instance Expr Mod7 where
   add a b = lit $ mod (extractSat a + extractSat b) 7
   mul a b = lit $ mod (extractSat a * extractSat b) 7
 
-testExp :: Expr a => Maybe a
+testExp :: (Expr a) => Maybe a
 testExp = parseExp lit add mul "(3 * -4) + 5"
+
 testInteger :: Maybe Integer
 testInteger = testExp :: Maybe Integer
+
 testBool :: Maybe Bool
 testBool = testExp :: Maybe Bool
+
 testMM :: Maybe MinMax
 testMM = testExp :: Maybe MinMax
+
 testSat :: Maybe Mod7
 testSat = testExp :: Maybe Mod7
 
@@ -103,7 +110,7 @@ instance HasVars V.VarExprT where
 instance HasVars (M.Map String Integer -> Maybe Integer) where
   var = M.lookup
 
--- the do monad is used in mul; it is the same as doing the nested cases 
+-- the do monad is used in mul; it is the same as doing the nested cases
 instance Expr (M.Map String Integer -> Maybe Integer) where
   lit a _ = Just a
   add a b m = case a m of
@@ -117,7 +124,8 @@ instance Expr (M.Map String Integer -> Maybe Integer) where
     y <- b m
     Just (x + y)
 
-withVars :: [(String, Integer)]
-  -> (M.Map String Integer -> Maybe Integer)
-  -> Maybe Integer
+withVars ::
+  [(String, Integer)] ->
+  (M.Map String Integer -> Maybe Integer) ->
+  Maybe Integer
 withVars vs expr = expr $ M.fromList vs

@@ -15,7 +15,6 @@ data StackExp = PushI Integer
 
 type Stack   = [StackVal]
 type Program = [StackExp]
-
 -- Execute the given program. Returns either an error message or the
 -- value on top of the stack after execution.
 stackVM :: Program -> Either String StackVal
