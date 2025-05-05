@@ -110,7 +110,7 @@ instance HasVars V.VarExprT where
 instance HasVars (M.Map String Integer -> Maybe Integer) where
   var = M.lookup
 
--- the do monad is used in mul; it is the same as doing the nested cases
+-- the do block is used in mul; it is the same as doing the nested cases
 instance Expr (M.Map String Integer -> Maybe Integer) where
   lit a _ = Just a
   add a b m = case a m of
