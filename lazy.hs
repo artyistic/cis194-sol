@@ -4,7 +4,6 @@
 module Lazy where
 
 -- ex1
-
 fib :: Integer -> Integer
 fib 0 = 0
 fib 1 = 1
@@ -14,13 +13,11 @@ fibs1 :: [Integer]
 fibs1 = [fib n | n <- [0 ..]]
 
 -- ex2
-
 fibs2 :: [Integer]
 fibs2 = [0, 1] ++ zipWith (+) fibs2 (tail fibs2)
 
 -- ex3
 -- Stream type
-
 data Stream a = Cons a (Stream a)
 
 streamToList :: Stream a -> [a]
@@ -31,7 +28,6 @@ instance (Show a) => Show (Stream a) where
   show s = show $ take 20 $ streamToList s
 
 -- ex4
-
 streamRepeat :: a -> Stream a
 streamRepeat x = Cons x (streamRepeat x)
 
@@ -58,7 +54,7 @@ ruler = Cons 0 (interleaveStream (streamMap (+ 1) ruler) (streamRepeat 0))
 
 -- ex6
 x :: Stream Integer
-x = Cons 0 (Cons 1 (streamRepeat 0))
+x = Cons 0 $ Cons 1 $ streamRepeat 0
 
 instance Num (Stream Integer) where
   fromInteger i = Cons i (streamRepeat 0)
@@ -70,19 +66,19 @@ instance Fractional (Stream Integer) where
   (/) a@(Cons x xs) b@(Cons y ys) = Cons (x `div` y) ((1 / b) * (xs - (a / b) * ys))
 
 fib3 :: Stream Integer
-fib3 = x / (1 - x - x^2)
+fib3 = x / (1 - x - x ^ 2)
 
 -- ex7
 -- 2x2 matrix of Integers
--- []
-data Matrix = Mat Integer Integer Integer Integer deriving Show
+data Matrix = Mat Integer Integer Integer Integer deriving (Show)
 
 instance Num Matrix where
-  (*) (Mat a11 a12 a21 a22) (Mat b11 b12 b21 b22) = Mat (a11 * b11 + a12 * b21) (a11 * b12 + a12 * b22) (a21 * b11 + a22 * b21) (a21 * b12 + a22 * b22)
-
-getSec :: Matrix -> Integer
-getSec (Mat _ a _ _ ) = a
+  (*) (Mat a11 a12 a21 a22) (Mat b11 b12 b21 b22)
+    = Mat (a11 * b11 + a12 * b21)
+          (a11 * b12 + a12 * b22)
+          (a21 * b11 + a22 * b21)
+          (a21 * b12 + a22 * b22)
 
 fib4 :: Integer -> Integer
 fib4 0 = 0
-fib4 n = getSec $ Mat 1 1 1 0 ^ n
+fib4 n = f $ Mat 1 1 1 0 ^ n where f (Mat _ a _ _) = a
