@@ -1,3 +1,6 @@
+{-# LANGUAGE FlexibleInstances #-}
+{-# OPTIONS_GHC -fno-warn-missing-methods #-}
+
 module Lazy where
 
 -- ex1
@@ -8,7 +11,7 @@ fib 1 = 1
 fib n = fib (n - 1) + fib (n - 2)
 
 fibs1 :: [Integer]
-fibs1 = [fib n | n <- [0..]]
+fibs1 = [fib n | n <- [0 ..]]
 
 -- ex2
 
@@ -24,8 +27,8 @@ streamToList :: Stream a -> [a]
 streamToList (Cons elem s) = elem : streamToList s
 
 -- show of Stream a only shows first 20 elems
-instance Show a => Show (Stream a) where
-  show s = show $ take 100 $ streamToList s
+instance (Show a) => Show (Stream a) where
+  show s = show $ take 20 $ streamToList s
 
 -- ex4
 
@@ -40,12 +43,31 @@ streamFromSeed rule a = Cons a (streamFromSeed rule (rule a))
 
 -- ex5
 nats :: Stream Integer
-nats = streamFromSeed (+1) 1
+nats = streamFromSeed (+ 1) 1
 
 interleaveStream :: Stream a -> Stream a -> Stream a
 interleaveStream (Cons x xs) (Cons y ys) = Cons x (Cons y (interleaveStream xs ys))
 
 -- ruler(n) = 0 if n is odd
 --          | ruler(n/2) + 1 otherwise
+-- 0 is the start
+-- interleaving map +1 ruler and 0 means we get 0 for odd numbers
+-- for evens n, they are n / 2 + 1 since there are zeros in between
 ruler :: Stream Integer
-ruler = Cons 0 (interleaveStream (streamMap (+1) ruler) (streamRepeat 0))
+ruler = Cons 0 (interleaveStream (streamMap (+ 1) ruler) (streamRepeat 0))
+
+-- ex6
+x :: Stream Integer
+x = Cons 0 (Cons 1 (streamRepeat 0))
+
+instance Num (Stream Integer) where
+  fromInteger i = Cons i (streamRepeat 0)
+  negate = streamMap (* (-1))
+  (+) (Cons x xs) (Cons y ys) = Cons (x + y) ((+) xs ys)
+  (*) (Cons x xs) b@(Cons y ys) = Cons (x * y) (streamMap (* x) ys + xs * b)
+
+instance Fractional (Stream Integer) where
+  (/) a@(Cons x xs) b@(Cons y ys) = Cons (x `div` y) ((1 / b) * (xs - (a / b) * ys))
+
+fib3 :: Stream Integer
+fib3 = x / (1 - x - x^2)
