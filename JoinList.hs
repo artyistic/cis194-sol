@@ -49,14 +49,18 @@ _ !!? i | i < 0 = Nothing
 --       (Single (Size 1) 'e')
 --       (Single (Size 1) 'a')))
 --   (Single (Size 1) 'h')
+yeah = Append (Size 4) (Append (Size 3) (Single (Size 1) 'y') (Append (Size 2) (Single (Size 1) 'e') (Single (Size 1) 'a'))) (Single (Size 1) 'h')
+
+-- ex2.1
 indexJ :: (Sized b, Monoid b) => Int -> JoinList b a -> Maybe a
 indexJ i (Append b _ _)
   | i < 0 = Nothing
-  | i > getSize (size b) - 1 = Nothing
+  | i >= getSize (size b) = Nothing
 indexJ i jl = case jl of
   Single b a -> Just a
   Append b l r ->
-    if i <= getSize (size $ tag l) - 1
+    if i < leftTreeSize
       then indexJ i l
-      else indexJ (i - getSize (size $ tag l)) r -- index is now the index relative to the subtree 
+      else indexJ (i - leftTreeSize) r -- index is now the index relative to the subtree
+    where leftTreeSize = getSize (size $ tag l) 
   _ -> Nothing
