@@ -1,22 +1,62 @@
 module JoinList where
-import Data.Monoid (Product(Product))
 
-data JoinList m a = Empty
-                  | Single m a
-                  | Append m (JoinList m a) (JoinList m a)
+import Sized
+
+data JoinList m a
+  = Empty
+  | Single m a
+  | Append m (JoinList m a) (JoinList m a)
   deriving (Eq, Show)
 
-
--- jlFold :: (Monoid  m) => b -> (m -> a -> b) -> (m -> b -> b -> b) -> JoinList m a -> b
--- jlFold e _ _ Empty = e
--- jlFold _ f _ (Single m a) = f m a
--- jlFold e f g (Append m l r) = g m (jlFold e f g l) (jlFold e f g r)
+jlFold :: b -> (m -> a -> b) -> (m -> b -> b -> b) -> JoinList m a -> b
+jlFold e _ _ Empty = e
+jlFold _ f _ (Single m a) = f m a
+jlFold e f g (Append m l r) = g m (jlFold e f g l) (jlFold e f g r)
 
 -- ex1
-tag :: Monoid m => JoinList m a -> m
+tag :: (Monoid m) => JoinList m a -> m
 tag Empty = mempty
 tag (Single m _) = m
 tag (Append m _ _) = m
 
-(+++) :: Monoid m => JoinList m a -> JoinList m a -> JoinList m a
-(+++) a b = Append (tag a <> tag b) a b
+(+++) :: (Monoid m) => JoinList m a -> JoinList m a -> JoinList m a
+a +++ b = Append (tag a <> tag b) a b
+
+-- ex2
+{-
+just practicing fold
+should be same as
+jlToList :: JoinList m a -> [a]
+jlToList Empty = []
+jlToList (Single _ a) = [a]
+jlToList (Append _ l1 l2) = jlToList l1 ++ jlToList l2
+ -}
+
+jlToList :: JoinList m a -> [a]
+jlToList = jlFold [] (\_ a -> [a]) (\_ l r -> l ++ r)
+
+(!!?) :: [a] -> Int -> Maybe a
+[] !!? _ = Nothing
+_ !!? i | i < 0 = Nothing
+(x : xs) !!? 0 = Just x
+(x : xs) !!? i = xs !!? (i - 1)
+
+-- test case
+-- Append (Size 4)
+--   (Append (Size 3)
+--     (Single (Size 1) 'y')
+--     (Append (Size 2)
+--       (Single (Size 1) 'e')
+--       (Single (Size 1) 'a')))
+--   (Single (Size 1) 'h')
+indexJ :: (Sized b, Monoid b) => Int -> JoinList b a -> Maybe a
+indexJ i (Append b _ _)
+  | i < 0 = Nothing
+  | i > getSize (size b) - 1 = Nothing
+indexJ i jl = case jl of
+  Single b a -> Just a
+  Append b l r ->
+    if i <= getSize (size $ tag l) - 1
+      then indexJ i l
+      else indexJ (i - getSize (size $ tag l)) r -- index is now the index relative to the subtree 
+  _ -> Nothing
