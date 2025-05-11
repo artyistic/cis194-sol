@@ -61,11 +61,35 @@ indexJ i jl
   | otherwise = case jl of
       Single b a -> Just a
       Append b l r ->
-        if i < leftTreeSize
-          then indexJ i l
-          else indexJ (i - leftTreeSize) r -- index is now the index relative to the subtree
-        where leftTreeSize = getSize (size $ tag l) 
+        let leftTreeSize = getSize (size $ tag l)
+          in if i < leftTreeSize
+            then indexJ i l
+            else indexJ (i - leftTreeSize) r -- index is now the index relative to the subtree
       Empty -> Nothing
 
+-- ex2.2
+dropJ :: (Sized b, Monoid b) => Int -> JoinList b a -> JoinList b a
+dropJ n jl
+  | n <= 0 = jl
+  | n >= getSize (size $ tag jl) = Empty  
+  | otherwise = case jl of
+      Single b a -> Empty
+      Append b l r ->
+        let leftTreeSize = getSize (size $ tag l)
+          in if n < leftTreeSize
+            then dropJ n l +++ r
+            else dropJ n l +++ dropJ (n - leftTreeSize) r -- n is relative to the subtree
+      Empty -> Empty
 
-
+takeJ :: (Sized b, Monoid b) => Int -> JoinList b a -> JoinList b a
+takeJ n jl
+  | n <= 0 = Empty
+  | n >= getSize (size $ tag jl) = jl  
+  | otherwise = case jl of
+      Single b a -> Single b a
+      Append b l r ->
+        let leftTreeSize = getSize (size $ tag l)
+          in if n < leftTreeSize
+            then takeJ n l
+            else takeJ n l +++ takeJ (n - leftTreeSize) r -- n is relative to the subtree
+      Empty -> Empty
