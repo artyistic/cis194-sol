@@ -5,14 +5,14 @@
 module Scrabble where
 
 import Data.Array
-import Data.Char (GeneralCategory (UppercaseLetter), generalCategory, ord, toUpper)
+import Data.Char (isAsciiLower, isAsciiUpper, ord, toUpper)
 import Data.Monoid
 
 newtype Score = Score Int
   deriving (Eq, Ord, Show, Num)
 
-getSize :: Score -> Int
-getSize (Score i) = i
+getScore :: Score -> Int
+getScore (Score i) = i
 
 instance Semigroup Score where
   (<>) = (+)
@@ -20,11 +20,12 @@ instance Semigroup Score where
 instance Monoid Score where
   mempty = Score 0
 
-
 score :: Char -> Score
-score c = case generalCategory upC of
-  UppercaseLetter -> Score $ scrabbleScores ! (ord upC - unicodeA)
-  _ -> 0
+score c
+  -- UppercaseLetter -> Score $ scrabbleScores ! (ord upC - unicodeA)
+  -- _ -> 0
+  | isAsciiLower c || isAsciiUpper c = Score $ scrabbleScores ! (ord upC - unicodeA)
+  | otherwise = 0
   where
     upC = toUpper c
     unicodeA = ord 'A'

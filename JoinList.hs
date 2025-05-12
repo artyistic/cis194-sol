@@ -1,7 +1,10 @@
+{-# LANGUAGE FlexibleInstances, TypeSynonymInstances #-}
 module JoinList where
 
 import Sized
-import qualified Scrabble as Scbl
+import Scrabble
+import Editor (runEditor, editor, Editor (Editor))
+import Buffer
 
 data JoinList m a
   = Empty
@@ -96,5 +99,25 @@ takeJ n jl
       Empty -> Empty
 
 -- ex3
-scoreLine :: String -> JoinList Scbl.Score String
-scoreLine str = Single (Scbl.scoreString str) str
+scoreLine :: String -> JoinList Score String
+scoreLine str = Single (scoreString str) str
+
+transformLine :: String -> JoinList (Score, Size) String
+transformLine str = Single (scoreString str, 1) str
+
+-- jlToData :: JoinList b a -> a
+-- tajlToDatag Empty = mempty
+-- jlToData (Single _ a) = a
+-- jlToData (Append _ l r) = jlToData l <> jlToData r
+
+instance Buffer (JoinList (Score, Size) String) where
+  toString = jlFold "" (\_ a -> a) (\_ l r -> l ++ r)
+  fromString str = foldr ((+++) . transformLine) Empty $ lines str
+  line = indexJ
+  replaceLine n l b = if n >= getSize (size $ snd $ tag b) && n < 0 then b else takeJ n b +++ transformLine l +++ dropJ (n+1) b
+  numLines     = getSize . size . snd . tag
+  value        = getScore . fst . tag
+
+initBuf :: (JoinList (Score, Size) String) 
+initBuf = Single (scoreString "haskell", 1) "haskell"
+main = runEditor editor initBuf
