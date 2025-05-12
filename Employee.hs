@@ -1,3 +1,5 @@
+{-# OPTIONS_GHC -Wall #-}
+
 module Employee where
 
 import           Data.Tree
