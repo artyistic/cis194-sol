@@ -1,3 +1,4 @@
+{-# OPTIONS_GHC -Wall #-}
 {-# LANGUAGE FlexibleInstances #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 
@@ -6,7 +7,6 @@ module Scrabble where
 
 import Data.Array
 import Data.Char (isAsciiLower, isAsciiUpper, ord, toUpper)
-import Data.Monoid
 
 newtype Score = Score Int
   deriving (Eq, Ord, Show, Num)
@@ -33,6 +33,7 @@ score c
 scoreString :: String -> Score
 scoreString = foldr ((+) . score) mempty
 
+scrabbleScores :: Array Int Int
 scrabbleScores = array (0, 25) $ zip [0 .. 25] pts
   where
     pts = [1, 3, 3, 2, 1, 4, 2, 4, 1, 8, 5, 1, 3, 1, 1, 3, 10, 1, 1, 1, 1, 4, 4, 8, 4, 10] -- scrabble points for each letter

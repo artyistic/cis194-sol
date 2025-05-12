@@ -1,9 +1,10 @@
+{-# OPTIONS_GHC -Wall #-}
 {-# LANGUAGE FlexibleInstances, TypeSynonymInstances #-}
 module JoinList where
 
 import Sized
 import Scrabble
-import Editor (runEditor, editor, Editor (Editor))
+import Editor (runEditor, editor)
 import Buffer
 
 data JoinList m a
@@ -42,8 +43,8 @@ jlToList = jlFold [] (\_ a -> [a]) (\_ l r -> l ++ r)
 (!!?) :: [a] -> Int -> Maybe a
 [] !!? _ = Nothing
 _ !!? i | i < 0 = Nothing
-(x : xs) !!? 0 = Just x
-(x : xs) !!? i = xs !!? (i - 1)
+(x : _) !!? 0 = Just x
+(_ : xs) !!? i = xs !!? (i - 1)
 
 -- test case
 -- Append (Size 4)
@@ -53,6 +54,7 @@ _ !!? i | i < 0 = Nothing
 --       (Single (Size 1) 'e')
 --       (Single (Size 1) 'a')))
 --   (Single (Size 1) 'h')
+yeah :: JoinList Size Char
 yeah = Append (Size 4) (Append (Size 3) (Single (Size 1) 'y') (Append (Size 2) (Single (Size 1) 'e') (Single (Size 1) 'a'))) (Single (Size 1) 'h')
 
 -- ex2.1
@@ -63,8 +65,8 @@ indexJ i jl
   | i >= getSize (size $ tag jl) = Nothing
   -- recursive defn
   | otherwise = case jl of
-      Single b a -> Just a
-      Append b l r ->
+      Single _ a -> if i == 0 then Just a else Nothing
+      Append _ l r ->
         let leftTreeSize = getSize (size $ tag l)
           in if i < leftTreeSize
             then indexJ i l
@@ -77,8 +79,8 @@ dropJ n jl
   | n <= 0 = jl
   | n >= getSize (size $ tag jl) = Empty  
   | otherwise = case jl of
-      Single b a -> Empty
-      Append b l r ->
+      Single _ _ -> Empty
+      Append _ l r ->
         let leftTreeSize = getSize (size $ tag l)
           in if n < leftTreeSize
             then dropJ n l +++ r
@@ -91,7 +93,7 @@ takeJ n jl
   | n >= getSize (size $ tag jl) = jl  
   | otherwise = case jl of
       Single b a -> Single b a
-      Append b l r ->
+      Append _ l r ->
         let leftTreeSize = getSize (size $ tag l)
           in if n < leftTreeSize
             then takeJ n l
@@ -120,4 +122,6 @@ instance Buffer (JoinList (Score, Size) String) where
 
 initBuf :: (JoinList (Score, Size) String) 
 initBuf = Single (scoreString "haskell", 1) "haskell"
+
+main :: IO ()
 main = runEditor editor initBuf

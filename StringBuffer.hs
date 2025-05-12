@@ -1,12 +1,10 @@
-{-# LANGUAGE FlexibleInstances, TypeSynonymInstances #-}
+{-# OPTIONS_GHC -Wall #-}
+{-# OPTIONS_GHC -fno-warn-orphans #-}
+
+{-# LANGUAGE FlexibleInstances #-}
 module StringBuffer where
 
-import Data.Monoid
-
 import Buffer
-import JoinList
-import Scrabble
-import Sized
 
 instance Buffer String where
   toString     = id
