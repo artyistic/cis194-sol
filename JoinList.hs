@@ -1,6 +1,7 @@
 module JoinList where
 
 import Sized
+import qualified Scrabble as Scbl
 
 data JoinList m a
   = Empty
@@ -93,3 +94,7 @@ takeJ n jl
             then takeJ n l
             else takeJ n l +++ takeJ (n - leftTreeSize) r -- n is relative to the subtree
       Empty -> Empty
+
+-- ex3
+scoreLine :: String -> JoinList Scbl.Score String
+scoreLine str = Single (Scbl.scoreString str) str
