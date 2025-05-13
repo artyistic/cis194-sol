@@ -5,6 +5,7 @@ module Party where
 
 import Employee
 import Data.Tree
+import Data.List ( sort )
 
 -- ex1
 {- 
@@ -34,3 +35,10 @@ nextLevel boss gls = (glCons boss (foldMap snd gls), foldMap fst gls)
 -- ex4
 maxFun :: Tree Employee -> GuestList
 maxFun = uncurry moreFun . treeFold nextLevel
+
+-- ex5
+formatGL :: GuestList -> String
+formatGL (GL emps funV) = "Total fun: " ++ show funV ++ "\n" ++ unlines (sort (map empName emps))
+
+main :: IO()
+main = readFile "./company.txt" >>= putStr . formatGL . maxFun . read
