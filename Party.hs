@@ -15,7 +15,7 @@ glCons e (GL empL f) =  GL (e:empL) (f + empFun e)
 
 -- To make GuestList a monoid
 instance Semigroup GuestList where
-  (<>) (GL l1 f1) (GL l2 f2) = GL (l1 ++ l2) (f1 + f2) 
+  (<>) (GL l1 f1) (GL l2 f2) = GL (l1 ++ l2) (f1 + f2)
 
 instance Monoid GuestList where
   mempty = GL [] 0
@@ -26,3 +26,11 @@ moreFun = max
 -- ex2
 treeFold :: (a -> [b] -> b) -> Tree a -> b
 treeFold f (Node a al) = f a (map (treeFold f) al)
+
+-- ex3 only immediate bosses causes troubles
+nextLevel :: Employee -> [(GuestList, GuestList)] -> (GuestList, GuestList)
+nextLevel boss gls = (glCons boss (foldMap snd gls), foldMap fst gls)
+
+-- ex4
+maxFun :: Tree Employee -> GuestList
+maxFun = uncurry moreFun . treeFold nextLevel
