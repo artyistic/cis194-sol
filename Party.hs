@@ -4,6 +4,7 @@
 module Party where
 
 import Employee
+import Data.Tree
 
 -- ex1
 {- 
@@ -14,10 +15,14 @@ glCons e (GL empL f) =  GL (e:empL) (f + empFun e)
 
 -- To make GuestList a monoid
 instance Semigroup GuestList where
-  (<>) a (GL empL _) = foldr glCons a empL -- fold the second GL into a for a combined GL
+  (<>) (GL l1 f1) (GL l2 f2) = GL (l1 ++ l2) (f1 + f2) 
 
 instance Monoid GuestList where
   mempty = GL [] 0
 
 moreFun :: GuestList -> GuestList -> GuestList
 moreFun = max
+
+-- ex2
+treeFold :: (a -> [b] -> b) -> Tree a -> b
+treeFold f (Node a al) = f a (map (treeFold f) al)
