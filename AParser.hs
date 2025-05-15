@@ -65,4 +65,11 @@ instance Functor Parser where
   -- first g :: (a, c) -> (b, c)
   -- pure (first g) :: Maybe ((a, c) -> (b, c))
   -- pure (first g) <*> :: Maybe (a, c) -> Maybe (b, c)
-  fmap g (Parser f) = Parser ((.) (pure (first g) <*>) f)
+
+  -- runParser (fmap (\x -> toUpper x) (satisfy isLower)) "aBC"
+  -- this evaluates to Just ('A', "BC"), a simple example on fmapping Parsers
+  -- fmap g (Parser f) = Parser ((.) (pure (first g) <*>) f)
+  fmap g (Parser f) = Parser ((first g `fmap`) .  f)
+  -- another version of the same function, this time we are fmapping the function first g
+  -- , which transform the first element of a tuple on the "result" of f with the help of
+  -- (.), function composition
