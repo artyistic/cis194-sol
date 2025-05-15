@@ -57,3 +57,12 @@ posInt = Parser f
 ------------------------------------------------------------
 -- Your code goes below here
 ------------------------------------------------------------
+
+first :: (a -> b) -> (a,c) -> (b,c)
+first f (a, c) = (f a, c)
+
+instance Functor Parser where
+  -- first g :: (a, c) -> (b, c)
+  -- pure (first g) :: Maybe ((a, c) -> (b, c))
+  -- pure (first g) <*> :: Maybe (a, c) -> Maybe (b, c)
+  fmap g (Parser f) = Parser ((.) (pure (first g) <*>) f)
