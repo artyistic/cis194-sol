@@ -95,9 +95,9 @@ instance Applicative Parser where
     where
       p str = case runParser p1 str of
         Nothing -> Nothing
-        Just (f, str) -> runParser (fmap f p2) str
+        Just (f, s) -> runParser (fmap f p2) s
 
---ex3
+-- ex3
 abParser :: Parser (Char, Char)
 abParser = combine <$> aParser <*> bParser
   where
@@ -117,3 +117,17 @@ intPair = combine <$> posInt <*> space <*> posInt
   where
     combine a _ c = [a, c]
     space = char ' '
+
+instance Alternative Parser where
+  empty = Parser f
+    where
+      f str = Nothing
+
+  p1 <|> p2 = Parser p
+    where
+      p str = runParser p1 str <|> runParser p2 str
+
+intOrUppercase :: Parser ()
+intOrUppercase = (combine <$> posInt) <|> (combine <$> satisfy isUpper)
+  where
+    combine a = ()
