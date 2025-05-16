@@ -1,7 +1,7 @@
 {- CIS 194 HW 10
    due Monday, 1 April
 -}
-
+{-# OPTIONS_GHC -Wall #-}
 module AParser where
 
 import Control.Applicative
@@ -108,7 +108,7 @@ abParser = combine <$> aParser <*> bParser
 abParser_ :: Parser ()
 abParser_ = combine <$> aParser <*> bParser
   where
-    combine a b = ()
+    combine _ _ = ()
     aParser = char 'a'
     bParser = char 'b'
 
@@ -119,15 +119,14 @@ intPair = combine <$> posInt <*> space <*> posInt
     space = char ' '
 
 instance Alternative Parser where
-  empty = Parser f
-    where
-      f str = Nothing
+  empty = Parser (const Nothing)
 
   p1 <|> p2 = Parser p
     where
       p str = runParser p1 str <|> runParser p2 str
 
 intOrUppercase :: Parser ()
+-- since alternative only works with Parsers of the same type
 intOrUppercase = (combine <$> posInt) <|> (combine <$> satisfy isUpper)
   where
-    combine a = ()
+    combine _ = ()
