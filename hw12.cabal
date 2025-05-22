@@ -72,4 +72,4 @@ executable hw12
     -- Base language which the package is written in.
     default-language: Haskell2010
 
-    other-modules: Risk
+    other-modules: Risk, Test
